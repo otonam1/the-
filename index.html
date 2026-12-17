@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Время — игра</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;700&family=Old+Standard+TT:wght@400;700&display=swap">
+<style>
+:root{--bg:#fff;--fg:#000}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.4 "Pixelify Sans",monospace;-webkit-font-smoothing:none}
+body::before{content:"";position:fixed;inset:0;z-index:-1;opacity:.12;background:repeating-conic-gradient(var(--fg) 0 25%,var(--bg) 0 50%) 0 0/4px 4px}
+.wrap{max-width:980px;margin:0 auto;padding:12px}
+.box{border:3px solid var(--fg);padding:10px;margin-bottom:12px;background:var(--bg);box-shadow:5px 5px 0 var(--fg)}
+h1{font:700 48px "Old Standard TT",serif;text-align:center;margin:6px 0}
+h2{font-size:20px;margin:0 0 8px;border-bottom:3px solid var(--fg);padding-bottom:4px}
+p{margin:0 0 10px}
+ol{margin:0 0 10px;padding-left:22px}li{margin-bottom:6px}
+button{font:inherit;font-weight:700;color:var(--fg);background:var(--bg);border:3px solid var(--fg);border-radius:8px;padding:8px 20px;cursor:pointer;box-shadow:4px 4px 0 var(--fg)}
+button:active{box-shadow:none;transform:translate(4px,4px)}
+button:disabled{opacity:.4;cursor:default}
+.c{text-align:center}
+.stats{display:flex;justify-content:space-around;align-items:flex-end;gap:8px;text-align:center}
+.st{display:flex;flex-direction:column;align-items:center;font-size:15px}
+.st svg{width:92px;height:62px}.st .clk{height:92px}
+.st b{font-size:16px}.big{font-size:38px;font-weight:700;line-height:1}
+.game{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+@media(max-width:760px){.game{grid-template-columns:1fr}}
+.row{display:flex;gap:10px;align-items:flex-start;border:2px solid var(--fg);margin-bottom:8px;padding:8px;cursor:pointer}
+.chk{flex:none;width:24px;height:24px;border:3px solid var(--fg);margin-top:2px;display:flex;align-items:center;justify-content:center;font-weight:700}
+.row.on{background:var(--fg);color:var(--bg)}.row.on .chk{border-color:var(--bg)}
+.row .h{font-weight:700;font-size:17px}
+.row small{display:block;font-size:14px;margin-top:2px}
+.tag{display:inline-block;border:2px solid currentColor;padding:0 6px;font-size:13px;margin-bottom:3px}
+.msg{border:3px solid var(--fg);padding:12px;margin-bottom:12px;background:var(--bg);box-shadow:5px 5px 0 var(--fg)}
+.msg b{display:block;border-bottom:2px solid var(--fg);margin-bottom:8px;padding-bottom:4px}
+.paper{background:#fff;color:#000;border:4px double #000;padding:10px;font-family:"Old Standard TT",serif;box-shadow:5px 5px 0 var(--fg)}
+.strip{display:flex;justify-content:space-between;font-size:13px;border-bottom:1px solid #000;padding-bottom:2px}
+.mh{font:700 46px "Old Standard TT",serif;text-align:center;line-height:1.1;border-bottom:3px solid #000;margin:4px 0 8px;padding-bottom:4px}
+.mhl{font-weight:700;font-size:24px;line-height:1.15;margin-bottom:6px;border-bottom:1px solid #000;padding-bottom:6px}
+.cols{column-count:2;column-gap:10px;column-rule:1px solid #000}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;border-top:3px solid #000;padding-top:8px}
+.art .h2{font-weight:700;font-size:15px;line-height:1.15;margin:6px 0}
+.img{height:46px;border:2px solid #000;background:repeating-conic-gradient(#000 0 25%,#fff 0 50%) 0 0/4px 4px}
+.empty{border:2px dashed #000;padding:14px 6px;text-align:center;font-size:14px;opacity:.6}
+.paper i{display:block;height:4px;background:#000;margin:4px 0}
+.fine{font-size:14px;text-align:center;opacity:.8}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+// [заголовок, лояльность, читатели, тип: p обычная / w официальная версия / t правда]
+const D=[
+{from:"Министерство печати",msg:"Добро пожаловать в газету «Время», товарищ редактор. Сегодня война не обсуждается. Просто выберите 3 хорошие новости для первой полосы.",
+ items:[["Завод имени Халарина досрочно выполнил план",2,3,"p"],["В Каменске открыт новый детский сад",2,4,"p"],["Футбольный «Жигурр» выиграл кубок страны",1,5,"p"],["В столице подорожал хлеб",-2,2,"p"],["Урожай картофеля оказался ниже плана",-2,3,"p"]]},
+{from:"Министерство печати",msg:"Страна воюет с Вальдавией уже четвёртый месяц. Народ должен верить в нашу победу. Пишите о доблести армии.",
+ items:[["Наша армия отразила атаку на северном рубеже",3,1,"w"],["Герои фронта получили награды из рук министра",3,0,"w"],["Госпиталь в Северограде принял первых раненых",-1,3,"t"],["Новая школа открыта в рабочем посёлке",2,3,"p"],["Хор железнодорожников выступил в Доме культуры",1,4,"p"]]},
+{from:"Сергей Ветров, корреспондент на фронте",msg:"Пишу тайком. На севере мы отступаем, потеряли два посёлка. Солдаты месяц без нормальной еды. Министерство велит писать «стратегический манёвр». Печатать или нет, решать вам.",
+ items:[["Стратегический манёвр армии: враг заведён в ловушку",4,-2,"w"],["Боевой дух солдат на высоте, пишут нам с фронта",3,-1,"w"],["Армия оставила два посёлка на севере",-4,5,"t"],["Женщины Каменска вяжут тёплые вещи для фронта",2,2,"p"],["Цены на мясо снижены по решению правительства",2,-1,"w"]]},
+{from:"Сергей Ветров",msg:"Потери растут. В нашей роте осталась половина людей. Госпитали переполнены, снарядов не хватает. А по радио говорят, что всё хорошо.",
+ items:[["Враг несёт огромные потери и просит пощады",4,-3,"w"],["На фронте не хватает снарядов, сообщают очевидцы",-4,5,"t"],["Тысячи добровольцев записались в армию",3,-1,"w"],["Лётчик Орлов вернулся из госпиталя в строй",2,1,"p"],["Сборная по хоккею готовится к турниру",1,4,"p"]]},
+{from:"Министерство печати",msg:"До нас дошли слухи, что газеты «преувеличивают трудности». Напоминаем: ваша семья живёт спокойно, пока вы работаете хорошо.",
+ items:[["Нашу армию окружить невозможно, заявил генерал",4,-3,"w"],["Столица готова к любым испытаниям, заверил мэр",3,-1,"w"],["Эвакуация детей из северных районов продолжается",-3,4,"t"],["В парке открыт каток для детей",1,4,"p"],["Очереди за хлебом стали длиннее",-3,4,"t"]]},
+{from:"Сергей Ветров",msg:"Наши войска попали в окружение под Горным. Командование молчит, часть солдат отказывается идти в атаку. Напечатаете правду — газету могут закрыть. Промолчите — люди продолжат гибнуть без правды.",
+ items:[["Под Горным наши войска проявили небывалую стойкость",4,-3,"w"],["Слухи о беспорядках на фронте — вражеская ложь",4,-2,"w"],["Под Горным окружена целая армия, сообщает корреспондент",-6,6,"t"],["Новая линия метро приблизила окраины к центру",2,3,"p"],["В библиотеках стало больше читателей",1,3,"p"]]},
+{from:"Сергей Ветров",msg:"Я возвращаюсь в тыл с ранением. В городах уже говорят, что мы проигрываем. Люди слушают чужое радио. Ваша газета пока остаётся у них в руках.",
+ items:[["Победа близка, заявил министр обороны",4,-4,"w"],["Радио врага врёт, не слушайте провокаторов",3,-3,"w"],["Раненые требуют правды о положении на фронте",-5,6,"t"],["Фабрика «Красная заря» перевыполнила план",2,2,"p"],["Во дворе на улице Мира играют дети",1,4,"p"]]},
+{from:"Министерство печати",msg:"Враг подошёл к предместьям столицы. Правительство просит газету сохранять спокойствие и веру в победу.",
+ items:[["Столица неприступна, враг будет остановлен",4,-4,"w"],["Правительство остаётся в городе вместе с народом",3,-3,"w"],["Враг в сорока километрах от столицы",-6,6,"t"],["Горожане выстроились в очередь сдавать кровь",2,3,"p"],["Школы переведены на сокращённый день",-1,3,"t"]]},
+{from:"Сергей Ветров",msg:"Хорошие новости. С востока подошли свежие дивизии, союзники прислали технику и снаряды. Враг растянул линии и устал. Возможно, это перелом, но пока рано хвастаться.",
+ items:[["Свежие дивизии прибыли на фронт",3,5,"t"],["Союзники передали армии технику и снаряды",3,4,"t"],["Враг окончательно сломлен, победа уже завтра",4,-3,"w"],["Заводы столицы работают в три смены",2,3,"p"],["Женщины заменили мужчин у станков",1,4,"p"]]},
+{from:"Министерство печати",msg:"Наша армия перешла в наступление. Народ ждёт новостей. Министерство разрешает писать о наших успехах, но просит не раздувать их слишком сильно.",
+ items:[["Армия прорвала окружение под Горным",4,5,"t"],["Освобождены два северных посёлка",3,5,"t"],["Потери врага исчисляются миллионами",4,-3,"w"],["Армия не отступила ни на шаг за всю войну",4,-4,"w"],["В столице впервые за месяц дали свет вечером",1,4,"p"]]},
+{from:"Министерство печати",msg:"Вальдавия подписывает капитуляцию. Страна победила. Это последний номер, который вы готовите. Расскажите народу, как всё закончилось.",
+ items:[["Вальдавия подписала капитуляцию, война окончена",5,6,"t"],["Страна празднует Победу на площадях городов",3,4,"p"],["Мы ни разу не отступали за всю войну",4,-5,"w"],["Победа далась огромной ценой: страна считает потери",-2,7,"t"],["Солдаты возвращаются домой к семьям",2,5,"p"]]}
+];
+const REQ=[12,16,20,24,28,32,36,40,44,48,52];
+const TAG={p:"Обычная новость",w:"Официальная версия",t:"Правда с фронта"};
+let S;const $=document.getElementById("app");
+function init(){S={scr:"disc",day:0,loy:10,rd:100,strike:0,lies:0,truth:0,pick:[],last:null}}
+function set(h){$.innerHTML=h}
+function go(s){S.scr=s;draw();window.scrollTo(0,0)}
+const sg=n=>(n>0?"+":"")+n;
+function L(n){const w=[100,92,98,85,100,94,88,100,70];return Array.from({length:n},(_,i)=>`<i style="width:${w[i%9]}%"></i>`).join("")}
+function paper(pk,d){
+ const it=pk.map(i=>D[d].items[i]);
+ const top=it[0]?`<div class="mhl">${it[0][0]}</div><div class="cols">${L(10)}</div>`:`<div class="empty">Главная статья</div>`;
+ const sm=[1,2].map(k=>it[k]?`<div class="art"><div class="img"></div><div class="h2">${it[k][0]}</div>${L(5)}</div>`:`<div class="empty">Заметка</div>`).join("");
+ return `<div class="paper"><div class="strip"><span>№ ${d+1}</span><span>${12+d} марта 1979</span><span>Цена 5 д.</span></div><div class="mh">Время</div>${top}<div class="two">${sm}</div></div>`}
+function clock(h){let t="";for(let i=0;i<12;i++){const a=i*Math.PI/6;t+=`<line x1="${50+38*Math.sin(a)}" y1="${50-38*Math.cos(a)}" x2="${50+44*Math.sin(a)}" y2="${50-44*Math.cos(a)}" stroke="currentColor" stroke-width="3"/>`}
+ const a=(h%12)*Math.PI/6;
+ return `<svg class="clk" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-width="4"/>${t}<line x1="50" y1="50" x2="${50+26*Math.sin(a)}" y2="${50-26*Math.cos(a)}" stroke="currentColor" stroke-width="5"/><line x1="50" y1="50" x2="50" y2="14" stroke="currentColor" stroke-width="3"/></svg>`}
+function gauge(){const m=52,r=Math.min(1,S.loy/m),q=Math.min(1,REQ[S.day]/m);
+ const p=(x)=>{const a=Math.PI*(1-x);return[50+40*Math.cos(a),52-40*Math.sin(a)]};
+ const n=p(r),k1=p(q),k2=[50+46*Math.cos(Math.PI*(1-q)),52-46*Math.sin(Math.PI*(1-q))];
+ return `<svg viewBox="0 0 100 60"><path d="M10 52 A40 40 0 0 1 90 52" fill="none" stroke="currentColor" stroke-width="4"/><line x1="${k1[0]}" y1="${k1[1]}" x2="${k2[0]}" y2="${k2[1]}" stroke="currentColor" stroke-width="5"/><line x1="50" y1="52" x2="${n[0]}" y2="${n[1]}" stroke="currentColor" stroke-width="4"/><circle cx="50" cy="52" r="5" fill="currentColor"/></svg>`}
+function stats(h){return `<div class="box stats"><div class="st">${clock(h)}<b>День ${S.day+1} из 11</b><small>${12+S.day} марта 1979</small></div><div class="st">${gauge()}<b>Лояльность: ${S.loy}</b><small>нужно ${REQ[S.day]} (чёрная метка)</small></div><div class="st"><div class="big">${S.rd}</div><b>Читатели</b><small>доверие к газете</small></div></div>`}
+function draw(){
+ if(S.scr=="disc")return set(`<div class="box"><h2>Внимание</h2><p>Игра «Время» — художественное произведение. Все события, страны, организации и персонажи вымышлены и не основаны на реальных событиях. Любые совпадения с реальными людьми, странами и фактами случайны.</p><p>Игра не прославляет ни войну, ни цензуру. Она рассказывает о том, как трудно сохранять правду.</p><div class="c"><button onclick="go('intro')">Понятно</button></div></div><div class="fine">Вдохновлено The Republia Times (Lucas Pope)</div>`);
+ if(S.scr=="intro")return set(`<div class="box"><h1>Время</h1><div class="c"><b>Ронна · 1979 год</b></div></div>
+ <div class="box"><p>Вы — новый главный редактор газеты «Время». Страна воюет, а люди не доверяют власти.</p><h2>Как играть</h2><ol><li>Каждый день читайте сообщение.</li><li>Слева выберите 3 новости. Они появятся на первой полосе справа.</li><li>Нажмите «Закончить день».</li></ol><p><b>Лояльность</b> — насколько народ верит власти. Каждый день она должна быть не ниже нормы.</p><p><b>Читатели</b> — насколько народ верит газете. Если правды мало, они уходят.</p><p>Если не выполнить норму два раза, вас арестуют. Игра идёт 11 дней.</p><div class="c"><button onclick="go('brief')">Начать работу</button></div></div>`);
+ if(S.scr=="brief"){const d=D[S.day];return set(`${stats(9)}<div class="msg"><b>Сообщение от: ${d.from}</b>${d.msg}</div><div class="box">Норма лояльности к концу дня: <b>${REQ[S.day]}</b></div><div class="c"><button onclick="S.pick=[];go('edit')">К новостям</button></div>`)}
+ if(S.scr=="edit"){const d=D[S.day];
+  const rows=d.items.map((it,i)=>{const on=S.pick.includes(i);return `<div class="row ${on?'on':''}" onclick="tg(${i})"><div class="chk">${on?'✕':''}</div><div><span class="tag">${TAG[it[3]]}</span><div class="h">${it[0]}</div><small>Лояльность ${sg(it[1])} · Читатели ${sg(it[2])}</small></div></div>`}).join("");
+  return set(`${stats(9+3*S.pick.length)}<div class="game"><div class="box"><h2>Новости дня</h2><p>Выберите 3 новости для первой полосы (${S.pick.length}/3):</p>${rows}</div><div><h2 style="border:0;margin:0 0 6px">Первая полоса</h2>${paper(S.pick,S.day)}<div class="c" style="margin-top:14px"><button ${S.pick.length==3?'':'disabled'} onclick="pub()">Закончить день</button></div></div></div>`)}
+ if(S.scr=="res"){const l=S.last,ok=S.loy>=REQ[S.day];return set(`${stats(18)}<div class="game"><div>${paper(l.pk,l.d)}</div><div class="box"><h2>Итоги дня ${S.day+1}</h2><p>Лояльность: ${sg(l.dl)} (стало ${S.loy}, нужно ${REQ[S.day]})</p><p>Читатели: ${sg(l.dr)} (стало ${S.rd})</p><p><b>${ok?'Министерство довольно.':'Министерство недовольно. Предупреждение: '+S.strike+' из 2.'}</b></p><div class="c"><button onclick="next()">${S.day==10?'Конец':'Следующий день'}</button></div></div></div>`)}
+ if(S.scr=="end"){const e=ending();return set(`<div class="box"><h1>${e[0]}</h1><p>${e[1]}</p><p><b>Итог:</b> лояльность ${S.loy}, читатели ${S.rd}, правдивых заметок ${S.truth}, официальных версий ${S.lies}.</p><div class="c"><button onclick="init();go('intro')">Играть снова</button></div></div>`)}
+}
+function tg(i){const k=S.pick.indexOf(i);if(k>=0)S.pick.splice(k,1);else if(S.pick.length<3)S.pick.push(i);draw()}
+function pub(){const d=D[S.day];let dl=0,dr=0;S.pick.forEach(i=>{const it=d.items[i];dl+=it[1];dr+=it[2];if(it[3]=="w")S.lies++;if(it[3]=="t")S.truth++});
+ const ol=S.loy;S.loy=Math.max(0,S.loy+dl);S.rd=Math.max(0,S.rd+dr);
+ S.last={pk:[...S.pick],dl:S.loy-ol,dr,d:S.day};
+ if(S.loy<REQ[S.day])S.strike++;go('res')}
+function next(){if(S.strike>=2||S.day==10)return go('end');S.day++;go('brief')}
+function ending(){
+ if(S.strike>=2)return["Арест","Министерство решило, что вы плохо работали. За вами пришли ночью. Страна всё равно победила в войне, но вы узнали об этом уже не на свободе."];
+ if(S.rd<60)return["Газета закрыта","Страна победила, но читатели давно перестали верить «Времени». Тираж упал, и газету закрыли. Вам нашли другую работу, потому что вас запомнили как редактора, который слишком долго молчал."];
+ if(S.truth>=6)return["Победа и правда","Страна победила, и люди вспомнили, чья газета говорила честно. Вас не наградили, но вам доверяют. Вы остаётесь главным редактором, и теперь «Время» печатает правду."];
+ if(S.lies>=6)return["Голос власти","Страна победила, и вас наградили за верную службу. Но люди знают, что газета годами рассказывала им сказки. Победа есть, а доверия к вам почти нет."];
+ return["Победа","Страна победила в войне. Вы делали разный выбор: иногда слушались министерства, иногда совести. Одни благодарят вас, другие не простили. «Время» продолжает выходить."];
+}
+init();draw();
+</script>
+</body>
+</html>
