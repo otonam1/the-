@@ -2,17 +2,17 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<title>Время</title>
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Время — игра</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;700&family=Old+Standard+TT:wght@400;700&display=swap">
 <style>
 :root{--bg:#fff;--fg:#000}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.4 "Pixelify Sans","Courier New",monospace;-webkit-font-smoothing:none}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.4 "Pixelify Sans",monospace;-webkit-font-smoothing:none}
 body::before{content:"";position:fixed;inset:0;z-index:-1;opacity:.12;background:repeating-conic-gradient(var(--fg) 0 25%,var(--bg) 0 50%) 0 0/4px 4px}
 .wrap{max-width:980px;margin:0 auto;padding:12px}
 .box{border:3px solid var(--fg);padding:10px;margin-bottom:12px;background:var(--bg);box-shadow:5px 5px 0 var(--fg)}
-h1{font:700 48px "Old Standard TT",Georgia,serif;text-align:center;margin:6px 0}
+h1{font:700 48px "Old Standard TT",serif;text-align:center;margin:6px 0}
 h2{font-size:20px;margin:0 0 8px;border-bottom:3px solid var(--fg);padding-bottom:4px}
 p{margin:0 0 10px}
 ol{margin:0 0 10px;padding-left:22px}li{margin-bottom:6px}
@@ -34,9 +34,9 @@ button:disabled{opacity:.4;cursor:default}
 .tag{display:inline-block;border:2px solid currentColor;padding:0 6px;font-size:13px;margin-bottom:3px}
 .msg{border:3px solid var(--fg);padding:12px;margin-bottom:12px;background:var(--bg);box-shadow:5px 5px 0 var(--fg)}
 .msg b{display:block;border-bottom:2px solid var(--fg);margin-bottom:8px;padding-bottom:4px}
-.paper{background:#fff;color:#000;border:4px double #000;padding:10px;font-family:"Old Standard TT",Georgia,serif;box-shadow:5px 5px 0 var(--fg)}
+.paper{background:#fff;color:#000;border:4px double #000;padding:10px;font-family:"Old Standard TT",serif;box-shadow:5px 5px 0 var(--fg)}
 .strip{display:flex;justify-content:space-between;font-size:13px;border-bottom:1px solid #000;padding-bottom:2px}
-.mh{font:700 46px "Old Standard TT",Georgia,serif;text-align:center;line-height:1.1;border-bottom:3px solid #000;margin:4px 0 8px;padding-bottom:4px}
+.mh{font:700 46px "Old Standard TT",serif;text-align:center;line-height:1.1;border-bottom:3px solid #000;margin:4px 0 8px;padding-bottom:4px}
 .mhl{font-weight:700;font-size:24px;line-height:1.15;margin-bottom:6px;border-bottom:1px solid #000;padding-bottom:6px}
 .cols{column-count:2;column-gap:10px;column-rule:1px solid #000}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;border-top:3px solid #000;padding-top:8px}
@@ -53,7 +53,7 @@ button:disabled{opacity:.4;cursor:default}
 // [заголовок, лояльность, читатели, тип: p обычная / w официальная версия / t правда]
 const D=[
 {from:"Министерство печати",msg:"Добро пожаловать в газету «Время», товарищ редактор. Сегодня война не обсуждается. Просто выберите 3 хорошие новости для первой полосы.",
- items:[["Завод имени Гагарина досрочно выполнил план",2,3,"p"],["В Каменске открыт новый детский сад",2,4,"p"],["Футбольный «Локомотив» выиграл кубок страны",1,5,"p"],["В столице подорожал хлеб",-2,2,"p"],["Урожай картофеля оказался ниже плана",-2,3,"p"]]},
+ items:[["Завод имени Халарина досрочно выполнил план",2,3,"p"],["В Каменске открыт новый детский сад",2,4,"p"],["Футбольный «Жигурр» выиграл кубок страны",1,5,"p"],["В столице подорожал хлеб",-2,2,"p"],["Урожай картофеля оказался ниже плана",-2,3,"p"]]},
 {from:"Министерство печати",msg:"Страна воюет с Вальдавией уже четвёртый месяц. Народ должен верить в нашу победу. Пишите о доблести армии.",
  items:[["Наша армия отразила атаку на северном рубеже",3,1,"w"],["Герои фронта получили награды из рук министра",3,0,"w"],["Госпиталь в Северограде принял первых раненых",-1,3,"t"],["Новая школа открыта в рабочем посёлке",2,3,"p"],["Хор железнодорожников выступил в Доме культуры",1,4,"p"]]},
 {from:"Сергей Ветров, корреспондент на фронте",msg:"Пишу тайком. На севере мы отступаем, потеряли два посёлка. Солдаты месяц без нормальной еды. Министерство велит писать «стратегический манёвр». Печатать или нет, решать вам.",
@@ -87,7 +87,7 @@ function paper(pk,d){
  const it=pk.map(i=>D[d].items[i]);
  const top=it[0]?`<div class="mhl">${it[0][0]}</div><div class="cols">${L(10)}</div>`:`<div class="empty">Главная статья</div>`;
  const sm=[1,2].map(k=>it[k]?`<div class="art"><div class="img"></div><div class="h2">${it[k][0]}</div>${L(5)}</div>`:`<div class="empty">Заметка</div>`).join("");
- return `<div class="paper"><div class="strip"><span>№ ${d+1}</span><span>${12+d} марта 1979</span><span>Цена 5 коп.</span></div><div class="mh">Время</div>${top}<div class="two">${sm}</div></div>`}
+ return `<div class="paper"><div class="strip"><span>№ ${d+1}</span><span>${12+d} марта 1979</span><span>Цена 5 д.</span></div><div class="mh">Время</div>${top}<div class="two">${sm}</div></div>`}
 function clock(h){let t="";for(let i=0;i<12;i++){const a=i*Math.PI/6;t+=`<line x1="${50+38*Math.sin(a)}" y1="${50-38*Math.cos(a)}" x2="${50+44*Math.sin(a)}" y2="${50-44*Math.cos(a)}" stroke="currentColor" stroke-width="3"/>`}
  const a=(h%12)*Math.PI/6;
  return `<svg class="clk" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-width="4"/>${t}<line x1="50" y1="50" x2="${50+26*Math.sin(a)}" y2="${50-26*Math.cos(a)}" stroke="currentColor" stroke-width="5"/><line x1="50" y1="50" x2="50" y2="14" stroke="currentColor" stroke-width="3"/></svg>`}
@@ -98,7 +98,7 @@ function gauge(){const m=52,r=Math.min(1,S.loy/m),q=Math.min(1,REQ[S.day]/m);
 function stats(h){return `<div class="box stats"><div class="st">${clock(h)}<b>День ${S.day+1} из 11</b><small>${12+S.day} марта 1979</small></div><div class="st">${gauge()}<b>Лояльность: ${S.loy}</b><small>нужно ${REQ[S.day]} (чёрная метка)</small></div><div class="st"><div class="big">${S.rd}</div><b>Читатели</b><small>доверие к газете</small></div></div>`}
 function draw(){
  if(S.scr=="disc")return set(`<div class="box"><h2>Внимание</h2><p>Игра «Время» — художественное произведение. Все события, страны, организации и персонажи вымышлены и не основаны на реальных событиях. Любые совпадения с реальными людьми, странами и фактами случайны.</p><p>Игра не прославляет ни войну, ни цензуру. Она рассказывает о том, как трудно сохранять правду.</p><div class="c"><button onclick="go('intro')">Понятно</button></div></div><div class="fine">Вдохновлено The Republia Times (Lucas Pope)</div>`);
- if(S.scr=="intro")return set(`<div class="box"><h1>Время</h1><div class="c"><b>Государство Н.Н. · 1979 год</b></div></div>
+ if(S.scr=="intro")return set(`<div class="box"><h1>Время</h1><div class="c"><b>Ронна · 1979 год</b> by Zalex</b></div></div>
  <div class="box"><p>Вы — новый главный редактор газеты «Время». Страна воюет, а люди не доверяют власти.</p><h2>Как играть</h2><ol><li>Каждый день читайте сообщение.</li><li>Слева выберите 3 новости. Они появятся на первой полосе справа.</li><li>Нажмите «Закончить день».</li></ol><p><b>Лояльность</b> — насколько народ верит власти. Каждый день она должна быть не ниже нормы.</p><p><b>Читатели</b> — насколько народ верит газете. Если правды мало, они уходят.</p><p>Если не выполнить норму два раза, вас арестуют. Игра идёт 11 дней.</p><div class="c"><button onclick="go('brief')">Начать работу</button></div></div>`);
  if(S.scr=="brief"){const d=D[S.day];return set(`${stats(9)}<div class="msg"><b>Сообщение от: ${d.from}</b>${d.msg}</div><div class="box">Норма лояльности к концу дня: <b>${REQ[S.day]}</b></div><div class="c"><button onclick="S.pick=[];go('edit')">К новостям</button></div>`)}
  if(S.scr=="edit"){const d=D[S.day];
