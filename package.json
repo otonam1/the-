@@ -1,0 +1,28 @@
+{
+  "name": "vremya",
+  "version": "1.0.0",
+  "description": "Игра «Время»: редактор газеты в 1979 году",
+  "main": "main.js",
+  "author": {
+    "name": "Vremya Game",
+    "email": "vremya@example.com"
+  },
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --publish never"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.0.0"
+  },
+  "build": {
+    "appId": "com.example.vremya",
+    "productName": "Время",
+    "files": ["main.js", "www/**/*"],
+    "directories": { "output": "dist" },
+    "win": { "target": "portable" },
+    "mac": { "target": "dmg", "identity": null },
+    "linux": { "target": "AppImage", "category": "Game" }
+  }
+}
